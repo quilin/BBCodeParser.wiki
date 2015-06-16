@@ -7,25 +7,30 @@ The project is still in development: for example, i need to make it more safe, f
 
 How to use it?
 
-`using BBCodeParser;`
+    using BBCodeParser;
 
-`public class HelloWorld`
-`{`
-   `public static void Main(params string[] args)`
-   `{`
-       `var bbParser = new BBParser(new[] {`
-                                  `new BBTag("b", "<strong>", "</strong>"),`
-                                  `new BBTag("i", "<em>", "</em>"),`
-                                  `new BBTag("link", "<a href=\"{url}\">", "</a>", new Dictionary<string, string>{{"url", "href"}}),`
-                                  `new BBTag("img", "<img src=\"{url}\">", new Dictionary<string, string>{{"url", "src"}})`
+    public class HelloWorld
+    {
+        public static void Main(params string[] args)
+        {
+            var bbParser = new BBParser(new[] {
+                                        new BBTag("b", "<strong>", "</strong>"),
+                                        new BBTag("i", "<em>", "</em>"),
+                                        new BBTag("link", "<a href=\"{url}\">", "</a>", new Dictionary<string, string>{{"url", "href"}}),
+                                        new BBTag("img", "<img src=\"{url}\">", new Dictionary<string, string>{{"url", "src"}}),
+                                        new BBTag("quote", "<div>{quote}</div><div>", "</div>", null, selfAttributed: true)
+           });
 
-      `var html = bbParser.ParseToHtml("[b]hello, [i]world[/i][/b]"); // <strong>hello, <em>world</em></strong>`
-      `var bb = bbParser.ParseToBB(html); // [b]hello, [i]world[/i][/b]`
+           var html = bbParser.Parse("[b]hello, [i]world[/i][/b]", DirectionMode.BBToHtml); // <strong>hello, <em>world</em></strong>
+           var bb = bbParser.Parse(html, DirectionMode.HtmlToBB); // [b]hello, [i]world[/i][/b]
 
-      `var htmlLink = bbParser.ParseToHtml("[link url=\"http://google.com\"]Google[/link]"); // <a href="http://google.com">Google</a>`
-      `var bbLink = bbParser.ParseToBB(htmlLink); // [link url="http://google.com"]Google[/link]`
+           var htmlLink = bbParser.Parse("[link url=\"http://google.com\"]Google[/link]", DirectionMode.BBToHtml); // <a href="http://google.com">Google</a>
+           var bbLink = bbParser.Parse(htmlLink, DirectionMode.HtmlToBB); // [link url="http://google.com"]Google[/link]
 
-      `var htmlImage = bbParser.ParseToHtml("[img url=\"myimage.jpg\"]"); // <img src="myimage.jpg">`
-      `var bbImage = bbParser.ParseToBB(htmlImage); //[img url="myimage.jpg"]`
-   `}`
-`}`
+           var htmlImage = bbParser.Parse("[img url=\"myimage.jpg\"]", DirectionMode.BBToHtml); // <img src="myimage.jpg">
+           var bbImage = bbParser.Parse(htmlImage, DirectionMode.HtmlToBB); //[img url="myimage.jpg"]
+
+           var htmlQuote = bbParser.Parse("[quote=\"Vladimir Lenin\"]Learn, learn and once again - learn![/quote]"); // <div>Vladimir Lenin</div><div>Learn, learn and once again - learn!</div>
+           var bbQuote = bbParser.Parse(htmlQuote, DirectionMode.HtmlToBB); // [quote="Vladimir Lenin"]Learn, learn and once again - learn![/quote]
+        }
+    }
